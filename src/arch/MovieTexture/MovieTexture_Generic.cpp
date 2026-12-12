@@ -309,7 +309,10 @@ void MovieTexture_Generic::CreateTexture() {
  */
 float MovieTexture_Generic::CheckFrameTime() {
   if (rate_ == 0) {
-    return 1;  // "a long time until the next frame"
+    // Rate 0 means a frozen frame: the clock doesn't move, but a frame whose
+    // time has already come (e.g. frame 0 right after a rewind) is still due.
+    // Nothing after it ever is.
+    return decoder_->GetTimestamp() <= clock_ ? 0.0f : 1.0f;
   }
   return (decoder_->GetTimestamp() - clock_) / rate_;
 }
@@ -559,6 +562,12 @@ void MovieTexture_Generic::SetPosition(float seconds) {
   if (next_frame_is_first_ && !finished_ && !pending_rollover_ &&
       !decoder_->IsResetPending()) {
     clock_ = 0;
+    // If the movie just wrapped around, the texture still holds the last
+    // frame of the previous pass, which would flash on screen until frame 0
+    // is decoded and uploaded. Put the cached frame 0 up now. (This does
+    // nothing if no frame 0 has been cached yet, i.e. the movie hasn't been
+    // shown since it was loaded.)
+    UploadCachedFirstFrame();
     return;
   }
 
