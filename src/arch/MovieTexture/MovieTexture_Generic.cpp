@@ -309,10 +309,7 @@ void MovieTexture_Generic::CreateTexture() {
  */
 float MovieTexture_Generic::CheckFrameTime() {
   if (rate_ == 0) {
-    // Rate 0 means a frozen frame: the clock doesn't move, but a frame whose
-    // time has already come (e.g. frame 0 right after a rewind) is still due.
-    // Nothing after it ever is.
-    return decoder_->GetTimestamp() <= clock_ ? 0.0f : 1.0f;
+    return 1;  // "a long time until the next frame"
   }
   return (decoder_->GetTimestamp() - clock_) / rate_;
 }
