@@ -562,12 +562,6 @@ void MovieTexture_Generic::SetPosition(float seconds) {
   if (next_frame_is_first_ && !finished_ && !pending_rollover_ &&
       !decoder_->IsResetPending()) {
     clock_ = 0;
-    // If the movie just wrapped around, the texture still holds the last
-    // frame of the previous pass, which would flash on screen until frame 0
-    // is decoded and uploaded. Put the cached frame 0 up now. (This does
-    // nothing if no frame 0 has been cached yet, i.e. the movie hasn't been
-    // shown since it was loaded.)
-    UploadCachedFirstFrame();
     return;
   }
 
